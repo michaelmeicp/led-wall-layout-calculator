@@ -18,7 +18,7 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const url=`http://127.0.0.1:${server.address().port}/`;
-const browser=await chromium.launch({channel:'chrome',headless:true,chromiumSandbox:true});
+const browser=await chromium.launch(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH,headless:true} : {channel:'chrome',headless:true,chromiumSandbox:true});
 const context=await browser.newContext({viewport:{width:1440,height:1100},acceptDownloads:true});
 const page=await context.newPage();
 const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -85,6 +85,10 @@ try {
   await page.goto(url);
   await page.waitForSelector('#diagram svg');
   assert.equal(await page.locator('#sizing-mode').inputValue(),'manual');
+  assert.equal(await page.locator('.work-sequence a').count(),5);
+  assert.equal(await page.locator('#preview-summary').getAttribute('data-state'),'fit');
+  assert.match(await page.locator('#layout-check').innerText(),/within opening/);
+  assert.match(await page.locator('.studio-link').getAttribute('href'),/studio-v7.html/);
   assert.equal(await page.locator('input[name="mode"][value="two_zones"]').isChecked(),true);
   assert.equal(await page.locator('#wall-width').inputValue(),'8000');
   assert.equal(await page.locator('#wall-height').inputValue(),'3000');
@@ -107,7 +111,7 @@ try {
   manual=await snapshot();assert.equal(manual.totalCount,40);
   assert.deepEqual([manual.group.width,manual.group.height],[4200,1350]);
   assert.deepEqual(manual.group.gaps,{left:2900,right:2900,top:1325,bottom:1325});
-  await countInput(0,'columns').fill('0');assert.equal(await page.locator('#error').isVisible(),true);
+  await countInput(0,'columns').fill('0');assert.equal(await page.locator('#error').isVisible(),true);assert.equal(await page.locator('#preview-summary').getAttribute('data-state'),'invalid');
   assert.match(await page.locator('#error').textContent(),/columns/i);await countInput(0,'columns').fill('4');
   await countInput(1,'rows').fill('2.5');assert.equal(await page.locator('#error').isVisible(),true);
   await countInput(1,'rows').fill('4');
@@ -216,7 +220,7 @@ try {
     await alignment().selectOption('center');
     await page.waitForTimeout(250);await page.screenshot({path:resolve(root,`qa/manual-overflow-${width}-${height}.png`),fullPage:true,animations:'disabled'});
   }
-  await page.locator('#wall-width').fill('3000');await page.locator('#wall-height').fill('1000');await alignment().selectOption('top_right');
+  await page.locator('#wall-width').fill('3000');await page.locator('#wall-height').fill('1000');await alignment().selectOption('top_right');assert.equal(await page.locator('#preview-summary').getAttribute('data-state'),'overflow');assert.match(await page.locator('#layout-check-detail').innerText(),/Left 1,200 mm/);
   manual=await snapshot();assert.deepEqual(manual.group.gaps,{left:-1200,right:0,top:0,bottom:-350});
   await page.locator('#copy-summary').click();assert.match(await page.evaluate(()=>navigator.clipboard.readText()),/overflow 1,200 mm/);
   const overflowPngEvent=page.waitForEvent('download');await page.locator('#export-png').click();

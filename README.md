@@ -1,5 +1,7 @@
 # LED Wall Layout Calculator
 
+**V1.5 interface update:** added five direct workflow jumps, a visible geometry-only fit/overflow check and warning count, more consistent worksheet navigation, mobile touch targets and a direct link to the existing Pillar Studio 7. Calculator and 3D playback logic are unchanged.
+
 A responsive, client-side cabinet planner. Unlimited device-local panel library, one or two joined rectangular LED blocks, independent wall and LED dimensions, live SVG elevation, lockable whole-layout positioning at nine anchors, per-cabinet power estimates, plain-text summary and full PNG report. Seeded models are fictional. No backend, account, runtime dependencies, pricing, inventory, ordering, 3D, or engineering calculations.
 
 ## Run & test

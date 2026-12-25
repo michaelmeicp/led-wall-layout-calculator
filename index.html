@@ -13,24 +13,26 @@
   <script type="module" src="./converter-ui.js"></script>
 </head>
 <body>
+  <a href="#workspace-main" class="skip-link">Skip to workspace</a>
   <header class="topbar">
     <a class="brand" href="./" aria-label="LED Wall Layout Calculator home"><span class="brandmark" aria-hidden="true">▦</span><span>FIELDPLAN <small>LED WALL TOOLS</small></span></a>
-    <div class="topmeta"><span class="version">V1.4</span><span class="local-status" id="storage-status">● Saved on this device</span></div>
+    <div class="topmeta"><span class="version">V1.5</span><span class="local-status" id="storage-status">● Saved on this device</span></div>
   </header>
-  <main>
+  <main id="workspace-main">
     <div class="page-heading"><div><div class="eyebrow">LAYOUT WORKSPACE</div><h1>LED Wall Layout Calculator</h1><p>Build the LED assembly, then place it inside the outer wall.</p></div><span class="privacy-note">Local calculations · No account required</span></div>
-    <div class="worksheet-tabs" role="tablist" aria-label="LED worksheets"><button id="wall-layout-tab" type="button" role="tab" aria-selected="true" aria-controls="wall-worksheet">Wall layout</button><button id="pixel-converter-tab" type="button" role="tab" aria-selected="false" aria-controls="conversion-worksheet" tabindex="-1">Active size ↔ pixels</button></div>
+    <div class="worksheet-navigation"><div class="worksheet-tabs" role="tablist" aria-label="LED worksheets"><button id="wall-layout-tab" type="button" role="tab" aria-selected="true" aria-controls="wall-worksheet">Wall layout</button><button id="pixel-converter-tab" type="button" role="tab" aria-selected="false" aria-controls="conversion-worksheet" tabindex="-1">Active size ↔ pixels</button></div><a class="studio-link" href="./pillar-studio/studio-v7.html">Pillar Studio 7 <span aria-hidden="true">↗</span></a></div>
     <section id="wall-worksheet" role="tabpanel" aria-labelledby="wall-layout-tab">
+    <nav class="work-sequence" aria-label="Jump to layout steps"><a href="#wall-setup"><span>01</span> Opening</a><a href="#assembly-setup"><span>02</span> Assembly</a><a href="#placement-title"><span>03</span> Placement</a><a href="#preview-title"><span>04</span> Preview</a><a href="#results"><span>05</span> Results</a></nav>
     <div class="example-banner"><div><strong>Combine A + B, then center the whole LED.</strong><p>Set cabinet columns and rows separately from the wall. The example shows empty space on all four sides.</p></div><button id="unlock-from-example" type="button" class="secondary" hidden>Unlock composition</button><button id="load-example" type="button" class="secondary">Load 8 m × 3 m example</button></div>
     <div class="workspace">
       <aside class="controls" aria-label="Layout inputs">
-        <section class="card">
+        <section class="card" id="wall-setup">
           <div class="section-title"><span class="step">01</span><h2>Outer wall / opening</h2><span class="unit-tag">mm</span></div>
           <label>Wall name <span class="optional">optional</span><input id="wall-name" type="text" placeholder="e.g. Main stage" maxlength="160"></label>
           <div class="pair"><label>Wall width (mm)<input id="wall-width" type="number" min="0" step="any" inputmode="decimal"></label><label>Wall height (mm)<input id="wall-height" type="number" min="0" step="any" inputmode="decimal"></label></div>
           <div id="split-controls" hidden><div class="pair"><label>Split direction<select id="split-direction"><option value="vertical">Vertical · left / right</option><option value="horizontal">Horizontal · bottom / top</option></select></label><label><span id="offset-label">Cut from left (mm)</span><input id="split-offset" type="number" min="0" step="any"></label></div></div>
         </section>
-        <section class="card">
+        <section class="card" id="assembly-setup">
           <div class="section-title"><span class="step">02</span><h2>Build the LED assembly</h2><button class="text-button" id="manage-library" type="button">Panel library ↗</button></div>
           <label>LED sizing<select id="sizing-mode"><option value="manual">Set cabinet counts</option><option value="auto_fit">Auto fit wall</option></select></label>
           <p id="sizing-note" class="helper sizing-note"></p>
@@ -57,7 +59,7 @@
       <div class="output">
         <section class="card preview-card" aria-labelledby="preview-title">
           <div class="preview-header"><div><div class="eyebrow">FRONT ELEVATION</div><h2 id="preview-title">LED inside the outer wall</h2><p id="assembly-size" class="assembly-size"></p></div><span class="live-badge"><i></i> Live preview</span></div>
-          <div id="error" class="error-box" role="alert" hidden></div>
+          <div class="preview-summary" id="preview-summary" aria-live="polite" data-state="pending"><div><span class="summary-label">LAYOUT CHECK</span><strong id="layout-check">Awaiting input</strong><span id="layout-check-detail">Set the assembly and opening dimensions.</span></div><a href="#layout-warnings" id="review-notes" hidden>Review notes <span aria-hidden="true">↓</span></a></div><div id="error" class="error-box" role="alert" hidden></div>
           <div id="diagram" class="diagram" aria-live="off"></div>
           <div class="preview-footer"><span>Dark frame = outer wall · colored blocks = LED</span><span>All dimensions in mm</span></div>
         </section>
@@ -68,7 +70,7 @@
     </div>
     </section>
     <section id="conversion-worksheet" role="tabpanel" aria-labelledby="pixel-converter-tab" hidden></section>
-    <footer>LED Wall Layout Calculator · V1.4 <span>Layout, pixels &amp; power estimates.</span></footer>
+    <footer>LED Wall Layout Calculator · V1.5 <span>Layout, pixels &amp; power estimates.</span></footer>
   </main>
   <dialog id="library-dialog" aria-labelledby="library-title">
     <div class="dialog-header"><div><div class="eyebrow">YOUR COLLECTION</div><h2 id="library-title">Panel library</h2></div><button id="close-library" type="button" class="icon-button" aria-label="Close panel library">✕</button></div>

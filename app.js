@@ -104,7 +104,7 @@ function renderResults(r) {
   <div class="card result-card">${r.zones.map((z,i)=>`<div class="zone-result"><h3><i class="swatch ${i && z.panel.id!==r.zones[0].panel.id?'swatch-b':''}"></i>${esc(z.label)} <span class="optional">${esc(z.panel.name)} · ${z.rotated?'90° rotated':'0° native'}</span></h3><div class="result-table">${row('Cabinet grid',`${num(z.nx)} × ${num(z.ny)} · ${num(z.count)} cabinets`)}${r.sizingMode==='auto_fit'?row('Sizing allocation',`${num(z.width)} × ${num(z.height)} mm`):''}${row('Actual footprint',`${num(z.actualWidth)} × ${num(z.actualHeight)} mm`)}${row('Resolution',`${num(z.resolutionW)} × ${num(z.resolutionH)} px`)}${row('Frame origin (wall X / Y)',`${num(z.actualX)} / ${num(z.actualY)} mm`)}${row('Typical / average power',powerText(z.power.typical))}${row('Maximum power',powerText(z.power.maximum))}${row('Active aggregate',`${num(z.activeWidth)} × ${num(z.activeHeight)} mm`)}${row('LED aspect ratio',ratio(z.activeWidth,z.activeHeight))}${r.sizingMode==='auto_fit'?row('Allocation utilization',`${num(z.utilization*100)}%`):''}${row('Derived pitch X / Y',`${num(z.panel.active_width_mm/z.panel.resolution_w)} / ${num(z.panel.active_height_mm/z.panel.resolution_h)} mm`)}</div></div>`).join('')}
   <div class="result-table" style="margin-top:16px">${row('Target wall ratio',ratio(r.wall.width_mm,r.wall.height_mm))}</div>
   <div class="mapping ${r.canvas.combined?'':'separate'}"><strong>${r.canvas.combined?'Aligned pixel canvas':'Processor mapping / two canvases'}</strong>${esc(r.canvas.reason)}</div>
-  </div><div class="card result-card power-card"><h3>Whole-wall power</h3><div class="result-table">${row('Typical / average',powerText(r.power.typical))}${row('Maximum',powerText(r.power.maximum))}</div><p class="helper">Installed cabinet count × your per-cabinet ratings. Unknown ratings are excluded from partial totals.</p><details class="sku-power"><summary>Power by panel model (SKU)</summary>${r.counts.map(c=>`<div class="sku-power-item"><h4>${esc(c.name)} <span class="optional">${num(c.count)} cabinets</span></h4><div class="result-table">${row('Typical / average',powerText(c.power.typical))}${row('Maximum',powerText(c.power.maximum))}</div></div>`).join('')}</details></div>${r.warnings.length?`<div class="warnings">${r.warnings.map(w=>`<div class="warning ${w.level==='red'?'red':''}"><strong aria-hidden="true">${w.level==='red'?'!':'△'}</strong><span>${esc(w.message)}</span></div>`).join('')}</div>`:''}`;
+  </div><div class="card result-card power-card"><h3>Whole-wall power</h3><div class="result-table">${row('Typical / average',powerText(r.power.typical))}${row('Maximum',powerText(r.power.maximum))}</div><p class="helper">Installed cabinet count × your per-cabinet ratings. Unknown ratings are excluded from partial totals.</p><details class="sku-power"><summary>Power by panel model (SKU)</summary>${r.counts.map(c=>`<div class="sku-power-item"><h4>${esc(c.name)} <span class="optional">${num(c.count)} cabinets</span></h4><div class="result-table">${row('Typical / average',powerText(c.power.typical))}${row('Maximum',powerText(c.power.maximum))}</div></div>`).join('')}</details></div>${r.warnings.length?`<div class="warnings" id="layout-warnings">${r.warnings.map(w=>`<div class="warning ${w.level==='red'?'red':''}"><strong aria-hidden="true">${w.level==='red'?'!':'△'}</strong><span>${esc(w.message)}</span></div>`).join('')}</div>`:''}`;
 }
 
 function update() {
@@ -128,6 +128,21 @@ function update() {
     $('results').innerHTML = '';
     $('export-png').disabled = true;
     $('copy-summary').disabled = true;
+  }
+  const check = $('preview-summary'), notes = $('review-notes');
+  if (!result) {
+    check.dataset.state = 'invalid';
+    $('layout-check').textContent = 'Input needs attention';
+    $('layout-check-detail').textContent = 'Correct the highlighted value before reviewing a plan.';
+    notes.hidden = true;
+  } else {
+    const overflow = Object.entries(result.group.gaps).filter(([,mm])=>mm < 0);
+    const notesCount = result.warnings.length;
+    check.dataset.state = !result.totalCount ? 'invalid' : overflow.length ? 'overflow' : 'fit';
+    $('layout-check').textContent = !result.totalCount ? 'No cabinets fit' : overflow.length ? 'Frame extends beyond opening' : 'Frame within opening';
+    $('layout-check-detail').textContent = !result.totalCount ? 'Adjust sizing or panel selection.' : overflow.length ? overflow.map(([edge,mm])=>edge.charAt(0).toUpperCase()+edge.slice(1)+' '+num(Math.abs(mm))+' mm').join(' · ') : 'Physical extents only; review pixel mapping and power below.';
+    notes.hidden = !notesCount;
+    notes.textContent = notesCount ? 'Review '+notesCount+' note'+(notesCount===1?'':'s')+' ↓' : '';
   }
   $('assembly-size').textContent = result ? `LED assembly ${num(result.group.width)} × ${num(result.group.height)} mm` : 'Set the LED cabinet counts';
   document.querySelectorAll('[data-block-zone]').forEach(node=>{const z=result?.zones[Number(node.dataset.blockZone)];node.textContent=z?`LED block: ${num(z.actualWidth)} × ${num(z.actualHeight)} mm · ${num(z.count)} cabinets`:'Enter positive whole columns and rows.';});
